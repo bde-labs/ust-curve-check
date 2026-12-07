@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests -t . -v
+python3 -B -m ust_curve_check --against samples/fed-h15-2026-03.csv samples/treasury-2026-03.csv
+set +e
+python3 -B -m ust_curve_check samples/bad.csv
+rc=$?
+set -e
+if [ "$rc" -ne 1 ]; then
+    echo "expected exit 1 for samples/bad.csv, got $rc" >&2
+    exit 1
+fi
